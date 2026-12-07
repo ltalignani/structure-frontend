@@ -34,7 +34,7 @@ make verify     # check that the native binaries are arm64
 
 To use a specific JDK, pass `JAVA_HOME=/path/to/jdk` to `make`.
 
-`build/Structure.app` can be copied to `/Applications`. It is not signed: the first time, open it with right-click, then **Open**. It looks for a JDK 17 or later registered with macOS and shows an alert if there is none.
+`build/Structure.app` can be copied to `/Applications`. It is not signed: the first time, open it, close the warning, then click **Open Anyway** in System Settings → Privacy & Security (on macOS 13 and 14, right-click the app and choose **Open**). It looks for a JDK 17 or later registered with macOS and shows an alert if there is none.
 
 ### Verification
 
