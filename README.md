@@ -18,7 +18,7 @@ The original STRUCTURE code has no licence; redistribution of modified versions 
 
 ## Requirements
 
-- A **JDK 17 or later** (tested with 21 and 25). On macOS, install it system-wide (for example Eclipse Temurin for Apple Silicon) so that `Structure.app` can find it.
+- A **JDK 17 or later** (tested with 21, 25 and 27). On macOS, install it system-wide (for example Eclipse Temurin for Apple Silicon) so that `Structure.app` can find it.
 - **clang** and **make** (Xcode Command Line Tools: `xcode-select --install`).
 - `curl`, only for `make engine` (downloads the official STRUCTURE engine sources).
 
@@ -35,6 +35,10 @@ make verify     # check that the native binaries are arm64
 To use a specific JDK, pass `JAVA_HOME=/path/to/jdk` to `make`.
 
 `build/Structure.app` can be copied to `/Applications`. It is not signed: the first time, open it with right-click, then **Open**. It looks for a JDK 17 or later registered with macOS and shows an alert if there is none.
+
+### Verification
+
+The engine built by `make engine` gives output identical to the official macOS Intel binary on 15 reference runs, and the Frontend was checked by hand on JDK 21, 25 and 27. See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the protocol, the results and how to repeat the engine check.
 
 ### Where the Frontend looks for its files
 
