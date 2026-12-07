@@ -33,7 +33,6 @@ import java.io.InputStream;
 import java.net.URL;
 
 import javax.imageio.ImageIO;
-import javax.swing.JApplet;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
@@ -59,7 +58,7 @@ import Util.GeneralFileFilter;
  * @version @(#)PostscriptViewer.java 1.3 98/12/17
  * @author Uwe Hoffmann
  */
-public class PostscriptViewer extends JApplet implements ActionListener,
+public class PostscriptViewer extends javax.swing.JPanel implements ActionListener,
 		Runnable {
 
 	/**
@@ -98,7 +97,8 @@ public class PostscriptViewer extends JApplet implements ActionListener,
 				}
 			}
 		});
-		getContentPane().add("South", p1);
+		setLayout(new BorderLayout());
+		add("South", p1);
 
 		JPanel p2 = new JPanel(new BorderLayout());
 		eb = new EmptyBorder(20, 20, 5, 20);
@@ -107,7 +107,7 @@ public class PostscriptViewer extends JApplet implements ActionListener,
 		p2.setBackground(Color.gray);
 		p2.add(demo = new Demo());
 
-		getContentPane().add("Center", p2);
+		add("Center", p2);
 
 		url = PostscriptViewer.class
 				.getResource("../library/neighbor/plots/plotfile");

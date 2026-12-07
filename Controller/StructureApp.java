@@ -143,7 +143,7 @@ public class StructureApp {
 		frame.getContentPane().add("North", mainFrame.getToolBar());
 		mainFrame.updateUI(0);
 		frame.setIconImage(Toolkit.getDefaultToolkit().getImage(
-				"images/icon.jpeg"));
+				Util.InstallDir.path("images/icon.jpeg")));
 		// show it!!
 		frame.pack();
 		frame.setSize(screenWidth, screenHeight);
@@ -563,51 +563,85 @@ public class StructureApp {
 		currSim.writeParamFile();
 		runningSim = currSim;
 
-		String execmd = "bin/structure -m ";
-		String cmdStr = new String(execmd + "\"" + currSim.getParamFile()
-				+ "\"" + " -e " + "\"" + currSim.getExtraFile() + "\"");
-		currThread = new AppProc(cmdStr, mainFrame, projTree, currSim, true);
+		String[] cmd = engineCommand(currSim.getParamFile(),
+				currSim.getExtraFile());
+		if (cmd == null) {
+			return false;
+		}
+		currThread = new AppProc(cmd, mainFrame, projTree, currSim, true);
 		currThread.start();
 		return true;
+	}
+
+	/**
+	 * The command line that runs the STRUCTURE engine on a parameter set, or
+	 * null (after telling the user) if the engine cannot be found.
+	 */
+	public String[] engineCommand(String paramFile, String extraFile) {
+		File engine = Util.InstallDir.engine();
+		if (engine == null) {
+			final String msg = "The STRUCTURE engine was not found.\n"
+					+ "Expected " + Util.InstallDir.path("bin/structure")
+					+ "\nor an executable named \"structure\" on the PATH.";
+			javax.swing.SwingUtilities.invokeLater(new Runnable() {
+				public void run() {
+					JOptionPane.showMessageDialog(null, msg, "Error",
+							JOptionPane.ERROR_MESSAGE);
+				}
+			});
+			return null;
+		}
+		return new String[] { engine.getPath(), "-m", paramFile, "-e",
+				extraFile };
 	}
 
 	public boolean treePlot() {
 		if (currProj == null) {
 			return false;
 		}
-		TreePlotManager tpm = new TreePlotManager(this, currProj
+		final TreePlotManager tpm = new TreePlotManager(this, currProj
 				.getSimList(), plottingSimName, plottingFilePath,
 				plotString);
-		if (tpm.canWrite()) {
-			Integer K = tpm.getK(plottingSimName, plottingFilePath);
-	
-			if (K.intValue() > 2) {
-					boolean b = tpm.parseDistanceMatrix(plottingSimName, plottingFilePath);
-					if (b) {
-						b = tpm.runNeighborAlgorithm(plottingSimName, plottingFilePath);
-					}
-					if (b) {
-						tpm.createTreePlot(plottingSimName, plottingFilePath);
-					} else {
-						JOptionPane.showMessageDialog(null, 
-								"Could not create files neccessary for plotting, check write permissions\n" +
-								"in the folder \"library/neighbor/plots\" in the structure directory."
-								,
-								"Error", JOptionPane.ERROR_MESSAGE);
-					}
-				
-			} else {
-				JOptionPane.showMessageDialog(null,
-						"Requires at least three populations.", "Error",
-						JOptionPane.ERROR_MESSAGE);
-			}
-		} else {
-			JOptionPane.showMessageDialog(null, 
-					"Cannot write to folder \"library/neighbor/plots\" in the structure directory, \n" +
-					"please modify write permissions on the folder to use the Tree plot.", 
+		if (!tpm.canWrite()) {
+			JOptionPane.showMessageDialog(null,
+					"Cannot create a temporary working folder for the Tree plot.",
 					"Error", JOptionPane.ERROR_MESSAGE);
-		
+			return true;
 		}
+		Integer K = tpm.getK(plottingSimName, plottingFilePath);
+		if (K.intValue() <= 2) {
+			JOptionPane.showMessageDialog(null,
+					"Requires at least three populations.", "Error",
+					JOptionPane.ERROR_MESSAGE);
+			return true;
+		}
+		final String simName = plottingSimName;
+		final String filePath = plottingFilePath;
+		// Neighbor can take a while: run it off the event dispatch thread.
+		new javax.swing.SwingWorker<String, Void>() {
+			protected String doInBackground() {
+				if (!tpm.parseDistanceMatrix(simName, filePath)) {
+					return "Could not write the input file for Neighbor.";
+				}
+				return tpm.runNeighborAlgorithm(simName, filePath);
+			}
+
+			protected void done() {
+				String error;
+				try {
+					error = get();
+				} catch (Exception e) {
+					error = String.valueOf(e);
+				}
+				if (error == null) {
+					tpm.createTreePlot(simName, filePath);
+				} else {
+					JOptionPane.showMessageDialog(null,
+							"Tree plot failed:\n" + error, "Error",
+							JOptionPane.ERROR_MESSAGE);
+				}
+			}
+		}.execute();
 		return true;
 	}
 

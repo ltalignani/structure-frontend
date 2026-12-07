@@ -15,7 +15,7 @@ import Obj.NSimObj;
 import Obj.PlotData;
 
 public class AppProc extends Thread {
-	private String appName;
+	private String[] command;
 	private String str;
 	private Process proc; // the running process
 
@@ -60,10 +60,10 @@ public class AppProc extends Thread {
 	private boolean controlGui;
 	
 
-	public AppProc(String name, MainFrame target, ProjTree projTree,
+	public AppProc(String[] command, MainFrame target, ProjTree projTree,
 			NSimObj sim, boolean controlGui) {
 
-		appName = name;
+		this.command = command;
 		this.controlGui = controlGui;
 		this.target = target;
 		this.sim = sim;
@@ -166,7 +166,11 @@ public class AppProc extends Thread {
 	public void run() {
 		try {
 			String str;
-			proc = Runtime.getRuntime().exec(appName);
+			ProcessBuilder pb = new ProcessBuilder(command);
+			pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+			proc = pb.start();
+			final Process running = proc;
+			running.getOutputStream().close();
 			BufferedReader proc_in = new BufferedReader(new InputStreamReader(
 					proc.getInputStream()));
 			
@@ -191,6 +195,13 @@ public class AppProc extends Thread {
 					parseData(str);
 					// System.out.println(str);
 				}
+				int exitCode = waitForExit(running);
+				if (proc != null && exitCode != 0) {
+					final String msg = "STRUCTURE exited with code " + exitCode
+							+ "; the result was not added.\n";
+					SwingUtilities.invokeLater(new ConsoleMessage(msg));
+					proc = null;
+				}
 				if (proc != null) {
 					SwingUtilities.invokeLater(new Runnable() {
 						public void run() {
@@ -210,7 +221,9 @@ public class AppProc extends Thread {
 				}
 
 			} catch (IOException e) {
-				System.exit(0);
+				if (!isKilled) {
+					System.err.println(e);
+				}
 				return;
 			}
 
@@ -377,7 +390,7 @@ public class AppProc extends Thread {
 						recHist[reccount++] = data;
 					}
 				} catch (NumberFormatException e) {
-					System.err.println(e);
+					reportBadNumber(e);
 				}
 			}
 			curr++;
@@ -396,7 +409,7 @@ public class AppProc extends Thread {
 						alphaHist[i][alphacount] = data;
 					}
 				} catch (NumberFormatException e) {
-					System.err.println(e);
+					reportBadNumber(e);
 				}
 			}
 			alphacount++;
@@ -411,7 +424,7 @@ public class AppProc extends Thread {
 						fstHist[i][fstcount] = data;
 					}
 				} catch (NumberFormatException e) {
-					System.err.println(e);
+					reportBadNumber(e);
 				}
 			}
 			fstcount++;
@@ -424,7 +437,7 @@ public class AppProc extends Thread {
 					srHist[rcount++] = data;
 				}
 			} catch (NumberFormatException e) {
-				System.err.println(e);
+				reportBadNumber(e);
 			}
 			rcount++;
 		}
@@ -436,7 +449,7 @@ public class AppProc extends Thread {
 					likHist[likcount++] = data;
 				}
 			} catch (NumberFormatException e) {
-				System.err.println(e);
+				reportBadNumber(e);
 			}
 
 		}
@@ -454,7 +467,7 @@ public class AppProc extends Thread {
 					lnpdHist[lnpdcount++] = data;
 				}
 			} catch (NumberFormatException e) {
-				System.err.println(e);
+				reportBadNumber(e);
 			}
 
 		}
@@ -595,7 +608,7 @@ public class AppProc extends Thread {
 			data[0] = Double.parseDouble(v.elementAt(datacount));
 			data[1] = Double.parseDouble(v.elementAt(datacount + 1));
 		} catch (NumberFormatException e) {
-			System.err.println(e);
+			reportBadNumber(e);
 		}
 
 		return data;
@@ -750,7 +763,7 @@ public class AppProc extends Thread {
 			try {
 				result[i] = Double.parseDouble(v.elementAt(i));
 			} catch (NumberFormatException e) {
-				System.err.println(e);
+				reportBadNumber(e);
 			}
 		}
 
@@ -847,6 +860,26 @@ public class AppProc extends Thread {
 			lik_hist[0] = likHist;
 			PlotData pd = new PlotData(lik_hist);
 			pd.writeDataFile(saveDir, sim.getRstName() + "_lhdhist");
+		}
+	}
+
+	private static int waitForExit(Process p) {
+		try {
+			return p.waitFor();
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			return -1;
+		}
+	}
+
+	/**
+	 * STRUCTURE prints "--" for values not yet available (during burn-in);
+	 * those are expected and not reported.
+	 */
+	private static void reportBadNumber(NumberFormatException e) {
+		String msg = e.getMessage();
+		if (msg == null || !msg.contains("\"--\"")) {
+			System.err.println(e);
 		}
 	}
 

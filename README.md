@@ -18,92 +18,53 @@ The original STRUCTURE code has no licence; redistribution of modified versions 
 
 ## Requirements
 
-- **macOS** Apple Silicon (ARM64), macOS 13 or later
-- **Java 1.8** (`java -version` should report `1.8.x`)
-- **clang** (included with Xcode Command Line Tools: `xcode-select --install`)
-- The **STRUCTURE binary** (separate download, see below)
+- A **JDK 17 or later** (tested with 21 and 25). On macOS, install it system-wide (for example Eclipse Temurin for Apple Silicon) so that `Structure.app` can find it.
+- **clang** and **make** (Xcode Command Line Tools: `xcode-select --install`).
+- `curl`, only for `make engine` (downloads the official STRUCTURE engine sources).
 
-## Quick start
-
-### 1. Build the neighbor-joining tree binary
+## Build and run
 
 ```bash
-cd library/neighbor
-make          # compiles → ./neighbor (arm64)
-make verify   # confirms: Mach-O 64-bit executable arm64
+make            # Frontend JAR (class/Structure.jar) and Neighbor
+make engine     # STRUCTURE engine: official sources, md5-checked, built as bin/structure
+make run        # start the Frontend
+make app        # self-contained build/Structure.app (Frontend, Neighbor, engine)
+make verify     # check that the native binaries are arm64
 ```
 
-### 2. Install the STRUCTURE binary
+To use a specific JDK, pass `JAVA_HOME=/path/to/jdk` to `make`.
 
-The simulation engine is a separate program. Place the ARM64 STRUCTURE binary at:
+`build/Structure.app` can be copied to `/Applications`. It is not signed: the first time, open it with right-click, then **Open**. It looks for a JDK 17 or later registered with macOS and shows an alert if there is none.
 
-```
-bin/structure
-```
+### Where the Frontend looks for its files
 
-```bash
-mkdir -p bin
-cp /path/to/structure bin/structure
-chmod +x bin/structure
-```
+The installation directory holds `images/`, `library/neighbor/` and, optionally, `bin/structure`. It is taken from the `STRUCTURE_HOME` environment variable if set, otherwise from the location of the Frontend JAR (the repository root, or `Structure.app/Contents/Resources`). The working directory does not matter.
 
-### 3. Launch the application
-
-```bash
-java -jar class/Structure.jar
-```
-
-`class/Structure.jar` is no longer stored in the repository: it bundled precompiled third-party classes without their licences. It will be produced by the build (work in progress).
-
-Or double-click **Structure.app** in `/Applications` (see macOS app section below).
+The STRUCTURE engine is looked up in `<installation directory>/bin/structure`, then as `structure` on the `PATH` (for example a conda installation). Neighbor runs in a temporary folder, so the installation directory can be read-only.
 
 ---
 
 ## Project structure
 
 ```
-structure_frontend_src/
-├── class/Structure.jar          # Java application archive (built, not versioned)
-├── bin/structure                # STRUCTURE binary (not included — place here)
-├── library/neighbor/            # PHYLIP 3.68 neighbor-joining C source
-│   ├── neighbor.c               # Main program (includes drawtree.c directly)
-│   ├── phylip.c / phylip.h      # Core PHYLIP library
-│   ├── dist.c / dist.h          # Distance matrix utilities
-│   ├── draw.c / draw2.c / draw.h # Plot rendering
-│   ├── drawtree.c               # Tree drawing (included by neighbor.c, not compiled separately)
-│   └── Makefile                 # ARM64-targeted build (see below)
-├── library/neighbor/plots/      # Working directory for neighbor I/O (infile, outfile, intree)
+structure-frontend/
+├── Makefile                     # Build (Frontend, Neighbor, engine, app)
+├── class/Structure.jar          # Frontend JAR (built, not versioned)
+├── bin/structure                # STRUCTURE engine (built by `make engine`, not versioned)
+├── third_party/                 # Free JAS plotting library and TableLayout (see third_party/README.md)
+├── library/neighbor/            # PHYLIP neighbor-joining C source and its Makefile
+├── packaging/Structure.app/     # Template of the macOS application bundle
 ├── Controller/                  # Java: application logic
 ├── Gui/                         # Java: UI components, dialogs, wizards
 ├── Obj/                         # Java: data models (NProjObj, NSimObj, ObjIO)
 ├── Plot/                        # Java: plot managers (FST, Alpha, Likelihood…)
 ├── Graph/ Tree/ Triangle/       # Java: custom 2D charting engines
-├── Proc/AppProc.java            # Java: background thread running the STRUCTURE process
-├── Loader/                      # Java: .rst result file parser
+├── Proc/AppProc.java            # Java: thread running the STRUCTURE engine
+├── Loader/                      # Java: result file parser
 ├── Postscript/                  # Java: PostScript export
-├── images/                      # Application icons and assets
-├── Structure.app/               # macOS application bundle (see below)
-├── memory/                      # Session memory for Claude Code
-└── CLAUDE.md                    # Guidance file for Claude Code
+├── Util/InstallDir.java         # Java: installation directory, engine and Neighbor lookup
+└── images/                      # Application icons
 ```
-
----
-
-## macOS application bundle
-
-`Structure.app` is a native macOS application bundle located in the project root and installed in `/Applications`. It launches the Java frontend with the correct working directory and dock icon.
-
-**Launcher:** `Structure.app/Contents/MacOS/Structure`
-
-```bash
-# The dock icon is fixed by passing -Xdock flags to the JVM:
-exec java \
-  -Xdock:name="Structure" \
-  -Xdock:icon="...icon.icns" \
-  -jar class/Structure.jar
-```
-
-To add it to the Dock: open Finder → Applications → drag **Structure** to the Dock, or right-click its icon while running → Options → Keep in Dock.
 
 ---
 
@@ -135,19 +96,10 @@ Removed a stray semicolon after an `#include` directive:
 #include "draw.h"
 ```
 
-### `Structure.app` — created
-
-A macOS `.app` bundle was created to allow launching from the Dock:
-
-- `Contents/MacOS/Structure` — shell launcher (`cd` to project root + `java -jar`)
-- `Contents/Info.plist` — bundle metadata
-- `Contents/Resources/icon.icns` — icon converted from `images/icon.jpeg` via `sips` + `iconutil`
-- `-Xdock:name` and `-Xdock:icon` JVM flags prevent macOS from replacing the icon with the Java coffee cup during launch
-
 ---
 
 ## Known limitations
 
-- **STRUCTURE binary not included.** The simulation engine (`bin/structure`) must be obtained separately and compiled for ARM64. The frontend will open without it, but simulation runs will fail.
-- **Java 1.8 required.** The JAR was built against Java 1.6/1.8. It has not been tested with newer JVM versions.
-- **Absolute path in launcher.** `Structure.app/Contents/MacOS/Structure` hardcodes `/Users/loic/structure_frontend_src` as `APP_DIR`. Update this if the project is moved.
+- `Structure.app` is not signed or notarised.
+- `make engine` and Neighbor's Makefile target `arm64-apple-macos13` with clang. On other platforms, build the engine from the official sources with your own compiler and put it in `bin/structure` or on the `PATH`.
+- Curve fitting in JAS plots is not supported (it relies on `Thread.stop()`, which no longer works on recent JDKs). STRUCTURE does not expose it.

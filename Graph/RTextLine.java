@@ -779,7 +779,7 @@ class RotateTextFilter extends ImageFilter {
 	@SuppressWarnings("rawtypes")
 	public void setProperties(Hashtable props) {
 		props = (Hashtable) props.clone();
-		props.put("rotAngle", new Integer(angle));
+		props.put("rotAngle", Integer.valueOf(angle));
 		super.setProperties(props);
 	}
 

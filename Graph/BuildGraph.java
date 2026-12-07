@@ -1,6 +1,6 @@
 package Graph;
 
-import java.applet.Applet;
+import java.awt.Component;
 import java.awt.Color;
 import java.awt.Font;
 import java.io.InputStream;
@@ -154,9 +154,9 @@ public class BuildGraph extends ScanWord {
 	protected TextLine graphtitle = null;
 
 	/**
-	 * The Calling Applet
+	 * The calling component (formerly an Applet; kept for API compatibility)
 	 */
-	protected Applet applet;
+	protected Component applet;
 
 	/**
 	 * Debug. If true output copious debug messages. Though unless you know what
@@ -198,7 +198,7 @@ public class BuildGraph extends ScanWord {
 	 *            the driving applet.
 	 */
 
-	public BuildGraph(InputStream in, Applet ap) {
+	public BuildGraph(InputStream in, Component ap) {
 		super(in);
 		applet = ap;
 		/*
@@ -342,7 +342,7 @@ public class BuildGraph extends ScanWord {
 			case TT_EOL:
 				lineno++;
 				if (lineno == (lineno / 10) * 10) {
-					applet.showStatus("Reading input: Line " + lineno);
+					showStatus("Reading input: Line " + lineno);
 				}
 				break;
 			/*
@@ -361,7 +361,7 @@ public class BuildGraph extends ScanWord {
 					int toke = nextWord();
 					if (toke == TT_NUMBER) {
 						nobj = new NamedObject(
-								new Integer((int) (nval + 0.01)), token);
+								Integer.valueOf((int) (nval + 0.01)), token);
 					} else {
 						errorAtLine("In this context LEFT, RIGHT, TOP or BOTTOM should be followed an integer");
 						return;
@@ -378,7 +378,7 @@ public class BuildGraph extends ScanWord {
 				token = nextWord();
 				if (token == STRING) {
 					try {
-						URL url = new URL(applet.getDocumentBase(), sval);
+						URL url = new URL(new java.io.File(".").toURI().toURL(), sval);
 						nobj = new NamedObject(url, URL);
 					} catch (Exception e) {
 						errorAtLine("Failed to build URL!");
@@ -425,7 +425,7 @@ public class BuildGraph extends ScanWord {
 				} else if (token == ITALIC) {
 					nobj = new NamedObject(PLAIN);
 				} else if (token == TT_NUMBER) {
-					nobj = new NamedObject(new Integer((int) (nval + 0.01)),
+					nobj = new NamedObject(Integer.valueOf((int) (nval + 0.01)),
 							STYLE);
 				} else {
 					errorAtLine("STYLE should be followed an integer or Keyword");
@@ -443,7 +443,7 @@ public class BuildGraph extends ScanWord {
 				}
 				token = nextWord();
 				if (token == TT_NUMBER) {
-					nobj = new NamedObject(new Integer((int) (nval + 0.01)),
+					nobj = new NamedObject(Integer.valueOf((int) (nval + 0.01)),
 							SIZE);
 				} else {
 					errorAtLine("SIZE should be followed by an integer");
@@ -461,7 +461,7 @@ public class BuildGraph extends ScanWord {
 				}
 				token = nextWord();
 				if (token == TT_NUMBER) {
-					nobj = new NamedObject(new Integer((int) (nval + 0.01)),
+					nobj = new NamedObject(Integer.valueOf((int) (nval + 0.01)),
 							LLEVELS);
 				} else {
 					errorAtLine("LLEVELS should be followed by an integer");
@@ -526,7 +526,7 @@ public class BuildGraph extends ScanWord {
 			case NUMBER:
 				token = nextWord();
 				if (token == TT_NUMBER) {
-					nobj = new NamedObject(new Integer((int) (nval + 0.01)),
+					nobj = new NamedObject(Integer.valueOf((int) (nval + 0.01)),
 							NUMBER);
 				} else {
 					errorAtLine("NUMBER should be followed by an integer");
@@ -579,18 +579,18 @@ public class BuildGraph extends ScanWord {
 				}
 
 				if (token == XRANGE) {
-					nobj = new NamedObject(new Integer(num), XNUMBER);
+					nobj = new NamedObject(Integer.valueOf(num), XNUMBER);
 					object.push(nobj);
-					nobj = new NamedObject(new Double(min), XMIN);
+					nobj = new NamedObject(Double.valueOf(min), XMIN);
 					object.push(nobj);
-					nobj = new NamedObject(new Double(max), XMAX);
+					nobj = new NamedObject(Double.valueOf(max), XMAX);
 					object.push(nobj);
 				} else {
-					nobj = new NamedObject(new Integer(num), YNUMBER);
+					nobj = new NamedObject(Integer.valueOf(num), YNUMBER);
 					object.push(nobj);
-					nobj = new NamedObject(new Double(min), YMIN);
+					nobj = new NamedObject(Double.valueOf(min), YMIN);
 					object.push(nobj);
-					nobj = new NamedObject(new Double(max), YMAX);
+					nobj = new NamedObject(Double.valueOf(max), YMAX);
 					object.push(nobj);
 				}
 				break;
@@ -824,7 +824,7 @@ public class BuildGraph extends ScanWord {
 				break;
 			case BEGIN:
 				built.addElement(graph);
-				applet.showStatus("BuildGraph: Built Graph!!!");
+				showStatus("BuildGraph: Built Graph!!!");
 
 				return true;
 			default:
@@ -911,7 +911,7 @@ public class BuildGraph extends ScanWord {
 					f = new Font(name, style, size);
 					nobj = new NamedObject(f, FONT);
 					object.push(nobj);
-					applet.showStatus("BuildGraph: Built Font!");
+					showStatus("BuildGraph: Built Font!");
 					return true;
 				} catch (Exception e) {
 					errorAtLine("Ill formed font specification");
@@ -951,7 +951,7 @@ public class BuildGraph extends ScanWord {
 			case BEGIN:
 				nobj = new NamedObject(title, TITLE);
 				object.push(nobj);
-				applet.showStatus("BuildGraph: Built Title!");
+				showStatus("BuildGraph: Built Title!");
 				return true;
 			default:
 				errorAtLine("Incorrect keyword in Title specification");
@@ -990,7 +990,7 @@ public class BuildGraph extends ScanWord {
 				if (font != null) {
 					object.push(font);
 				}
-				applet.showStatus("BuildGraph: Built Axis Label!");
+				showStatus("BuildGraph: Built Axis Label!");
 				return true;
 			default:
 				errorAtLine("Incorrect keyword in Label specification");
@@ -1045,7 +1045,7 @@ public class BuildGraph extends ScanWord {
 					nobj = new NamedObject(m, MARKER);
 					object.push(nobj);
 					built.addElement(m);
-					applet.showStatus("BuildGraph: Loaded Marker file!");
+					showStatus("BuildGraph: Loaded Marker file!");
 					return true;
 				} else {
 					if (color != null) {
@@ -1057,7 +1057,7 @@ public class BuildGraph extends ScanWord {
 					if (style != null) {
 						object.push(style);
 					}
-					applet.showStatus("BuildGraph: Built Marker!");
+					showStatus("BuildGraph: Built Marker!");
 					return true;
 				}
 			default:
@@ -1192,7 +1192,7 @@ public class BuildGraph extends ScanWord {
 				built.addElement(data);
 				built.addElement(load);
 				datasets.addElement(ndata);
-				applet.showStatus("BuildGraph: Loading Data!");
+				showStatus("BuildGraph: Loading Data!");
 				return true;
 
 			default:
@@ -1316,7 +1316,7 @@ public class BuildGraph extends ScanWord {
 					object.push(attach.pop());
 				}
 				built.addElement(axis);
-				applet.showStatus("BuildGraph: Built Axis!");
+				showStatus("BuildGraph: Built Axis!");
 				return true;
 
 			default:
@@ -1420,9 +1420,16 @@ public class BuildGraph extends ScanWord {
 	 *            Message to ouput
 	 */
 
+	/** Former Applet status line; status messages now go to debug output. */
+	private void showStatus(String s) {
+		if (debug) {
+			System.out.println(s);
+		}
+	}
+
 	private void errorAtLine(String s) {
 		System.out.println("Error at line " + lineno + ": " + s);
-		applet.showStatus("Error at line " + lineno + ": " + s);
+		showStatus("Error at line " + lineno + ": " + s);
 	}
 
 	/**

@@ -8,9 +8,11 @@
   <key>CFBundleDisplayName</key>
   <string>Structure</string>
   <key>CFBundleIdentifier</key>
-  <string>edu.structure.frontend</string>
+  <string>io.github.ltalignani.structure-frontend</string>
+  <key>CFBundleShortVersionString</key>
+  <string>2.3.4.post1</string>
   <key>CFBundleVersion</key>
-  <string>1.0</string>
+  <string>2.3.4.post1</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleExecutable</key>

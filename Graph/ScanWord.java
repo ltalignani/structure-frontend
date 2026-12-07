@@ -113,7 +113,7 @@ public class ScanWord extends StreamTokenizer {
 			return;
 		}
 
-		kwords.put(s.toLowerCase(), new Integer(i));
+		kwords.put(s.toLowerCase(), Integer.valueOf(i));
 
 	}
 

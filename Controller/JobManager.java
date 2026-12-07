@@ -124,13 +124,13 @@ public class JobManager extends Thread {
 					// figure out the plat form and coresponding structure
 					// executable
 
-					String execmd = "bin/structure -m ";
+					String[] cmd = app.engineCommand(sim.getParamFile(),
+							sim.getExtraFile());
+					if (cmd == null) {
+						return;
+					}
 
-					String cmdStr = new String(execmd + "\""
-							+ sim.getParamFile() + "\"" + " -e " + "\""
-							+ sim.getExtraFile() + "\"");
-
-					runningThread = new AppProc(cmdStr, mainFrame, projTree,
+					runningThread = new AppProc(cmd, mainFrame, projTree,
 							sim, false);
 					app.setRunningInstance(runningThread, sim);
 					runningThread.start();

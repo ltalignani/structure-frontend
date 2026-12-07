@@ -23,3 +23,6 @@ class/*.jar
 
 # Build output
 build/
+
+# Former Neighbor working files (Neighbor now runs in a temporary folder)
+library/neighbor/plots/

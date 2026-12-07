@@ -371,7 +371,7 @@ public class PAContext {
 					at.getMatrix(entries);
 
 					for (int i = 0; i < 6; i++) {
-						array.set(i, new Double(entries[i]));
+						array.set(i, Double.valueOf(entries[i]));
 					}
 					context.operands.push(array);
 				}
@@ -416,7 +416,7 @@ public class PAContext {
 					at.getMatrix(entries);
 
 					for (int i = 0; i < 6; i++) {
-						array.set(i, new Double(entries[i]));
+						array.set(i, Double.valueOf(entries[i]));
 					}
 					context.operands.push(array);
 				}
@@ -466,7 +466,7 @@ public class PAContext {
 					entries[5] = 0.0d;
 
 					for (int i = 0; i < 6; i++) {
-						array.set(i, new Double(entries[i]));
+						array.set(i, Double.valueOf(entries[i]));
 					}
 					context.operands.push(array);
 				}
@@ -521,8 +521,8 @@ public class PAContext {
 				font = context.pencil.graphics.getFont();
 				Rectangle2D rect = font.getStringBounds((String) data[0],
 						context.pencil.graphics.getFontRenderContext());
-				context.operands.push(new Float(rect.getWidth()));
-				context.operands.push(new Float(rect.getHeight()));
+				context.operands.push(Float.valueOf((float) rect.getWidth()));
+				context.operands.push(Float.valueOf((float) rect.getHeight()));
 			}
 		});
 
@@ -625,7 +625,7 @@ public class PAContext {
 				double data[];
 
 				data = context.popNumberOperands(2);
-				context.operands.push(new Double(data[0] * data[1]));
+				context.operands.push(Double.valueOf(data[0] * data[1]));
 			}
 		});
 
@@ -635,7 +635,7 @@ public class PAContext {
 				double data[];
 
 				data = context.popNumberOperands(2);
-				context.operands.push(new Double(data[0] / data[1]));
+				context.operands.push(Double.valueOf(data[0] / data[1]));
 			}
 		});
 
@@ -649,7 +649,7 @@ public class PAContext {
 				a = (int) data[0];
 				b = (int) data[1];
 				m = a % b;
-				context.operands.push(new Integer(m));
+				context.operands.push(Integer.valueOf(m));
 			}
 		});
 
@@ -659,7 +659,7 @@ public class PAContext {
 				double data[];
 
 				data = context.popNumberOperands(2);
-				context.operands.push(new Double(data[0] + data[1]));
+				context.operands.push(Double.valueOf(data[0] + data[1]));
 			}
 		});
 
@@ -669,7 +669,7 @@ public class PAContext {
 				double data[];
 
 				data = context.popNumberOperands(1);
-				context.operands.push(new Double(-data[0]));
+				context.operands.push(Double.valueOf(-data[0]));
 			}
 		});
 
@@ -679,7 +679,7 @@ public class PAContext {
 				double data[];
 
 				data = context.popNumberOperands(2);
-				context.operands.push(new Double(data[0] - data[1]));
+				context.operands.push(Double.valueOf(data[0] - data[1]));
 			}
 		});
 
@@ -689,7 +689,7 @@ public class PAContext {
 				double data[];
 
 				data = context.popNumberOperands(2);
-				context.operands.push(new Double(Math.atan2(data[0], data[1])));
+				context.operands.push(Double.valueOf(Math.atan2(data[0], data[1])));
 			}
 		});
 
@@ -699,7 +699,7 @@ public class PAContext {
 				double data[];
 
 				data = context.popNumberOperands(1);
-				context.operands.push(new Double(Math.sin(data[0] * Math.PI
+				context.operands.push(Double.valueOf(Math.sin(data[0] * Math.PI
 						/ 180.0)));
 			}
 		});
@@ -710,7 +710,7 @@ public class PAContext {
 				double data[];
 
 				data = context.popNumberOperands(1);
-				context.operands.push(new Double(Math.cos(data[0] * Math.PI
+				context.operands.push(Double.valueOf(Math.cos(data[0] * Math.PI
 						/ 180.0)));
 			}
 		});
@@ -721,7 +721,7 @@ public class PAContext {
 				double data[];
 
 				data = context.popNumberOperands(1);
-				context.operands.push(new Double(Math.sqrt(data[0])));
+				context.operands.push(Double.valueOf(Math.sqrt(data[0])));
 			}
 		});
 
@@ -1139,12 +1139,12 @@ public class PAContext {
 
 				if (i1 > 0) {
 					for (int i = i0; i <= i2; i += i1) {
-						context.operands.push(new Integer(i));
+						context.operands.push(Integer.valueOf(i));
 						context.engine.process(patoken);
 					}
 				} else {
 					for (int i = i0; i >= i2; i -= i1) {
-						context.operands.push(new Integer(i));
+						context.operands.push(Integer.valueOf(i));
 						context.engine.process(patoken);
 					}
 				}
@@ -1177,14 +1177,14 @@ public class PAContext {
 		// true
 		systemDict.put("true", new PACommand() {
 			public void execute(PAContext context) throws PainterException {
-				context.operands.push(new Boolean(true));
+				context.operands.push(Boolean.valueOf(true));
 			}
 		});
 
 		// false
 		systemDict.put("false", new PACommand() {
 			public void execute(PAContext context) throws PainterException {
-				context.operands.push(new Boolean(false));
+				context.operands.push(Boolean.valueOf(false));
 			}
 		});
 
@@ -1206,9 +1206,9 @@ public class PAContext {
 					d0 = ((Number) data[0]).doubleValue();
 					d1 = ((Number) data[1]).doubleValue();
 					if (d0 < d1) {
-						context.operands.push(new Boolean(true));
+						context.operands.push(Boolean.valueOf(true));
 					} else {
-						context.operands.push(new Boolean(false));
+						context.operands.push(Boolean.valueOf(false));
 					}
 				} else {
 					if (!(data[1] instanceof String)) {
@@ -1218,9 +1218,9 @@ public class PAContext {
 					s0 = (String) data[0];
 					s1 = (String) data[1];
 					if (s0.compareTo(s1) < 0) {
-						context.operands.push(new Boolean(true));
+						context.operands.push(Boolean.valueOf(true));
 					} else {
-						context.operands.push(new Boolean(false));
+						context.operands.push(Boolean.valueOf(false));
 					}
 				}
 			}
@@ -1244,9 +1244,9 @@ public class PAContext {
 					d0 = ((Number) data[0]).doubleValue();
 					d1 = ((Number) data[1]).doubleValue();
 					if (d0 > d1) {
-						context.operands.push(new Boolean(true));
+						context.operands.push(Boolean.valueOf(true));
 					} else {
-						context.operands.push(new Boolean(false));
+						context.operands.push(Boolean.valueOf(false));
 					}
 				} else {
 					if (!(data[1] instanceof String)) {
@@ -1256,9 +1256,9 @@ public class PAContext {
 					s0 = (String) data[0];
 					s1 = (String) data[1];
 					if (s0.compareTo(s1) > 0) {
-						context.operands.push(new Boolean(true));
+						context.operands.push(Boolean.valueOf(true));
 					} else {
-						context.operands.push(new Boolean(false));
+						context.operands.push(Boolean.valueOf(false));
 					}
 				}
 			}
@@ -1282,9 +1282,9 @@ public class PAContext {
 					d0 = ((Number) data[0]).doubleValue();
 					d1 = ((Number) data[1]).doubleValue();
 					if (d0 != d1) {
-						context.operands.push(new Boolean(true));
+						context.operands.push(Boolean.valueOf(true));
 					} else {
-						context.operands.push(new Boolean(false));
+						context.operands.push(Boolean.valueOf(false));
 					}
 				} else {
 					if (!(data[1] instanceof String)) {
@@ -1294,9 +1294,9 @@ public class PAContext {
 					s0 = (String) data[0];
 					s1 = (String) data[1];
 					if (s0.equals(s1)) {
-						context.operands.push(new Boolean(false));
+						context.operands.push(Boolean.valueOf(false));
 					} else {
-						context.operands.push(new Boolean(true));
+						context.operands.push(Boolean.valueOf(true));
 					}
 				}
 			}
@@ -1320,9 +1320,9 @@ public class PAContext {
 					d0 = ((Number) data[0]).doubleValue();
 					d1 = ((Number) data[1]).doubleValue();
 					if (d0 == d1) {
-						context.operands.push(new Boolean(true));
+						context.operands.push(Boolean.valueOf(true));
 					} else {
-						context.operands.push(new Boolean(false));
+						context.operands.push(Boolean.valueOf(false));
 					}
 				} else {
 					if (!(data[1] instanceof String)) {
@@ -1332,9 +1332,9 @@ public class PAContext {
 					s0 = (String) data[0];
 					s1 = (String) data[1];
 					if (s0.compareTo(s1) == 0) {
-						context.operands.push(new Boolean(true));
+						context.operands.push(Boolean.valueOf(true));
 					} else {
-						context.operands.push(new Boolean(false));
+						context.operands.push(Boolean.valueOf(false));
 					}
 				}
 			}
@@ -1493,7 +1493,7 @@ public class PAContext {
 					throw new PainterException("wrong arguments");
 				}
 
-				context.operands.push(new Integer(size));
+				context.operands.push(Integer.valueOf(size));
 			}
 		});
 
@@ -1555,9 +1555,9 @@ public class PAContext {
 				}
 				foundObject = context.findIdentifier(patoken.value);
 				if (foundObject != null) {
-					context.operands.push(new Boolean(true));
+					context.operands.push(Boolean.valueOf(true));
 				} else {
-					context.operands.push(new Boolean(false));
+					context.operands.push(Boolean.valueOf(false));
 				}
 			}
 		});
@@ -1578,9 +1578,9 @@ public class PAContext {
 				foundObject = context.findDictionary(patoken.value);
 				if (foundObject != null) {
 					context.operands.push(foundObject);
-					context.operands.push(new Boolean(true));
+					context.operands.push(Boolean.valueOf(true));
 				} else {
-					context.operands.push(new Boolean(false));
+					context.operands.push(Boolean.valueOf(false));
 				}
 			}
 		});
@@ -1606,7 +1606,7 @@ public class PAContext {
 		// currentflat PENDING(uweh):placeholder for now
 		systemDict.put("currentflat", new PACommand() {
 			public void execute(PAContext context) throws PainterException {
-				context.operands.push(new Float(1.0f));
+				context.operands.push(Float.valueOf(1.0f));
 			}
 		});
 
@@ -1625,7 +1625,7 @@ public class PAContext {
 				double data[];
 
 				data = context.popNumberOperands(1);
-				context.operands.push(new Long(Math.round(data[0])));
+				context.operands.push(Long.valueOf(Math.round(data[0])));
 			}
 		});
 
@@ -1635,7 +1635,7 @@ public class PAContext {
 				double data[];
 
 				data = context.popNumberOperands(1);
-				context.operands.push(new Double(Math.abs(data[0])));
+				context.operands.push(Double.valueOf(Math.abs(data[0])));
 			}
 		});
 
@@ -1648,8 +1648,8 @@ public class PAContext {
 					data = context.popNumberOperands(2);
 					AffineTransform at = context.pencil.graphics.getTransform();
 					at.transform(data, 0, transformedData, 0, 1);
-					context.operands.push(new Double(transformedData[0]));
-					context.operands.push(new Double(transformedData[1]));
+					context.operands.push(Double.valueOf(transformedData[0]));
+					context.operands.push(Double.valueOf(transformedData[1]));
 				} else {
 					Object data[];
 
@@ -1685,8 +1685,8 @@ public class PAContext {
 					double[] transformedData = new double[2];
 
 					at.transform(numberdata, 0, transformedData, 0, 1);
-					context.operands.push(new Double(transformedData[0]));
-					context.operands.push(new Double(transformedData[1]));
+					context.operands.push(Double.valueOf(transformedData[0]));
+					context.operands.push(Double.valueOf(transformedData[1]));
 				}
 			}
 		});
@@ -1704,8 +1704,8 @@ public class PAContext {
 					} catch (NoninvertibleTransformException e) {
 						throw new PainterException(e.toString());
 					}
-					context.operands.push(new Double(transformedData[0]));
-					context.operands.push(new Double(transformedData[1]));
+					context.operands.push(Double.valueOf(transformedData[0]));
+					context.operands.push(Double.valueOf(transformedData[1]));
 				} else {
 					Object data[];
 
@@ -1746,8 +1746,8 @@ public class PAContext {
 					} catch (NoninvertibleTransformException e) {
 						throw new PainterException(e.toString());
 					}
-					context.operands.push(new Double(transformedData[0]));
-					context.operands.push(new Double(transformedData[1]));
+					context.operands.push(Double.valueOf(transformedData[0]));
+					context.operands.push(Double.valueOf(transformedData[1]));
 				}
 			}
 		});
@@ -1759,8 +1759,8 @@ public class PAContext {
 			public void execute(PAContext context) throws PainterException {
 				Point2D currentPoint = context.pencil.state.path
 						.getCurrentPoint();
-				context.operands.push(new Double(currentPoint.getX()));
-				context.operands.push(new Double(currentPoint.getY()));
+				context.operands.push(Double.valueOf(currentPoint.getX()));
+				context.operands.push(Double.valueOf(currentPoint.getY()));
 			}
 		});
 
@@ -1776,12 +1776,12 @@ public class PAContext {
 			public void execute(PAContext context) throws PainterException {
 				ArrayList identityMatrix = new ArrayList(6);
 
-				identityMatrix.add(new Double(1.0d));
-				identityMatrix.add(new Double(0.0d));
-				identityMatrix.add(new Double(0.0d));
-				identityMatrix.add(new Double(1.0d));
-				identityMatrix.add(new Double(0.0d));
-				identityMatrix.add(new Double(0.0d));
+				identityMatrix.add(Double.valueOf(1.0d));
+				identityMatrix.add(Double.valueOf(0.0d));
+				identityMatrix.add(Double.valueOf(0.0d));
+				identityMatrix.add(Double.valueOf(1.0d));
+				identityMatrix.add(Double.valueOf(0.0d));
+				identityMatrix.add(Double.valueOf(0.0d));
 				context.operands.push(identityMatrix);
 			}
 		});
@@ -1832,7 +1832,7 @@ public class PAContext {
 
 				atOne.getMatrix(entries);
 				for (int i = 0; i < 6; i++) {
-					arrayThree.set(i, new Double(entries[i]));
+					arrayThree.set(i, Double.valueOf(entries[i]));
 				}
 				context.operands.push(arrayThree);
 			}
@@ -1844,10 +1844,10 @@ public class PAContext {
 				Rectangle2D pathBounds = context.pencil.state.path
 						.getBounds2D();
 
-				context.operands.push(new Double(pathBounds.getMinX()));
-				context.operands.push(new Double(pathBounds.getMinY()));
-				context.operands.push(new Double(pathBounds.getMaxX()));
-				context.operands.push(new Double(pathBounds.getMaxY()));
+				context.operands.push(Double.valueOf(pathBounds.getMinX()));
+				context.operands.push(Double.valueOf(pathBounds.getMinY()));
+				context.operands.push(Double.valueOf(pathBounds.getMaxX()));
+				context.operands.push(Double.valueOf(pathBounds.getMaxY()));
 			}
 		});
 
@@ -1863,7 +1863,7 @@ public class PAContext {
 				} else {
 					truncated = Math.floor(data[0]);
 				}
-				context.operands.push(new Double(truncated));
+				context.operands.push(Double.valueOf(truncated));
 			}
 		});
 
@@ -1871,7 +1871,7 @@ public class PAContext {
 		systemDict.put("rand", new PACommand() {
 			public void execute(PAContext context) throws PainterException {
 
-				context.operands.push(new Integer(randomNumberGenerator
+				context.operands.push(Integer.valueOf(randomNumberGenerator
 						.nextInt(231)));
 			}
 		});
@@ -1900,12 +1900,12 @@ public class PAContext {
 					int d;
 
 					d = ((Number) data[0]).intValue();
-					context.operands.push(new Integer(d));
+					context.operands.push(Integer.valueOf(d));
 				} else {
 					String s;
 					s = (String) data[0];
 
-					context.operands.push(new Integer(s));
+					context.operands.push(Integer.valueOf(s));
 				}
 			}
 		});
@@ -1914,7 +1914,7 @@ public class PAContext {
 		systemDict.put("usertime", new PACommand() {
 			public void execute(PAContext context) throws PainterException {
 
-				context.operands.push(new Long(System.currentTimeMillis()));
+				context.operands.push(Long.valueOf(System.currentTimeMillis()));
 			}
 		});
 
@@ -1954,7 +1954,7 @@ public class PAContext {
 					throw new PainterException("wrong arguments");
 				}
 				context.engine.process(patoken);
-				context.operands.push(new Boolean(false));
+				context.operands.push(Boolean.valueOf(false));
 			}
 		});
 

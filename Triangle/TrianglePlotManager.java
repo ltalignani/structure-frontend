@@ -203,9 +203,9 @@ public class TrianglePlotManager implements ActionListener {
 			// build a hash table to count pre-input population numbers
 
 			for (int i = 0; i < id.length; i++) {
-				Integer index = new Integer(id[i]);
+				Integer index = Integer.valueOf(id[i]);
 				if (!ht.containsKey(index)) {
-					ht.put(index, new Integer(1));
+					ht.put(index, Integer.valueOf(1));
 					idVec.add(index);
 				}
 			}
@@ -268,7 +268,7 @@ public class TrianglePlotManager implements ActionListener {
 
 			}
 		} else {
-			colormap.put(new Integer(0), colorlist[0]);
+			colormap.put(Integer.valueOf(0), colorlist[0]);
 		}
 
 		frame.updateGui(createPalette());
@@ -459,7 +459,7 @@ public class TrianglePlotManager implements ActionListener {
 					int select = palettelist[i].getSelectedIndex();
 					// colormap[i]=colorlist[select];
 					if (popsize <= 1) {
-						colormap.put(new Integer(0), colorlist[select]);
+						colormap.put(Integer.valueOf(0), colorlist[select]);
 					} else {
 						colormap.put(idVec.elementAt(i), colorlist[select]);
 					}

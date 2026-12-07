@@ -39,7 +39,6 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 
 import javax.imageio.ImageIO;
-import javax.swing.JApplet;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
@@ -53,7 +52,7 @@ import javax.swing.border.EmptyBorder;
 import Controller.StructureApp;
 import Util.GeneralFileFilter;
 
-public class TreePlotManager extends JApplet implements ActionListener,
+public class TreePlotManager extends JPanel implements ActionListener,
 		Runnable {
 	// public class TreePlotManager {
 
@@ -133,7 +132,7 @@ public class TreePlotManager extends JApplet implements ActionListener,
 
 		// could be a portability issue ##portable##
 		// plotFile = "library/neighbor/plots/"+pieces[pieces.length-1];
-		plotFile = "library/neighbor/plots/" + plotString;
+		plotFile = new File(plotsDir(), plotString).getPath();
 
 		// plotFile =
 		// System.getProperty("user.dir")+fileSep+"library"+fileSep+"neighbor"+fileSep+"plots"+fileSep+pieces[pieces.length-1];
@@ -156,10 +155,20 @@ public class TreePlotManager extends JApplet implements ActionListener,
 	public TreePlotManager() {
 
 	}
-	
+
+	/** Neighbor's plots folder, in a temporary working directory. */
+	private static File plotsDir() {
+		try {
+			return Util.InstallDir.neighborPlotsDir();
+		} catch (IOException e) {
+			System.err.println("Tree plot: " + e);
+			return null;
+		}
+	}
+
 	public boolean canWrite() {
-		File path = new File(System.getProperty("user.dir"), "/library/neighbor/plots/");
-		return path.canWrite();
+		File path = plotsDir();
+		return path != null && path.canWrite();
 	}
 
 	public Integer getK(String paramset, String filename) {
@@ -188,14 +197,11 @@ public class TreePlotManager extends JApplet implements ActionListener,
 		} catch (Exception e) {
 			System.err.println("Error reading K: " + e.getMessage());
 		}
-		return new Integer(K);
+		return Integer.valueOf(K);
 	}// end getK
 
 	public boolean parseDistanceMatrix(String paramset, String filename) {
 		// System.out.println(paramset);
-		String userDir = System.getProperty("user.dir");
-		// System.out.println(userDir);
-		System.out.println("can write: " + canWrite());
 
 		try {
 			// Open the file that is the first
@@ -215,8 +221,8 @@ public class TreePlotManager extends JApplet implements ActionListener,
 				// FileWriter fOUTstream = new
 				// FileWriter("./library/neighbor/plots/infile");
 				// System.out.println(userDir+"/library/neighbor/plots/infile");
-				FileWriter fOUTstream = new FileWriter(userDir
-						+ "/library/neighbor/plots/infile");
+				FileWriter fOUTstream = new FileWriter(new File(plotsDir(),
+						"infile"));
 
 				BufferedWriter out = new BufferedWriter(fOUTstream);
 
@@ -266,52 +272,41 @@ public class TreePlotManager extends JApplet implements ActionListener,
 		return true;
 	}
 
-	public boolean runNeighborAlgorithm(String paramset, String filename) {
-
-		// String userDir = System.getProperty("user.dir");
-		// String fileSep = System.getProperty("file.separator");
-
-		// String []pieces = filename.split("/");
-		// System.out.println(userDir);
-		// System.out.println(fileSep);
-		// String []pieces = filename.split(fileSep);
-		// String []pieces = filename.split("/");
-
-		String paraSet = paramset;
-		// String resultFile = pieces[pieces.length-1];
-
+	/**
+	 * Runs Neighbor on the prepared input file. Returns null on success, or
+	 * an error message.
+	 */
+	public String runNeighborAlgorithm(String paramset, String filename) {
+		File neighbor = Util.InstallDir.neighbor();
+		if (!neighbor.canExecute()) {
+			return "Neighbor executable not found: " + neighbor;
+		}
 		try {
-			String str;
-			// System.out.println(userDir+fileSep+"library"+fileSep+"neighbor"+fileSep+"neighbor "+resultFile);
-			// System.out.println("library/neighbor/neighbor "+plotFileName);
-
-			// String dataFolder = System.getProperty("user.dir") +
-			// System.getProperty("file.separator") + "data";
-			// System.out.println("Data Folder = " + dataFolder);
-
-			proc = Runtime.getRuntime().exec(
-					"library/neighbor/neighbor " + plotFileName);
-			// proc =
-			// Runtime.getRuntime().exec(userDir+fileSep+"library"+fileSep+"neighbor"+fileSep+"neighbor "+resultFile);
-
+			ProcessBuilder pb = new ProcessBuilder(neighbor.getPath(),
+					plotFileName);
+			pb.directory(Util.InstallDir.neighborWorkDir());
+			pb.redirectErrorStream(true);
+			proc = pb.start();
+			proc.getOutputStream().close(); // Neighbor must never wait on stdin
+			StringBuilder output = new StringBuilder();
 			BufferedReader proc_in = new BufferedReader(new InputStreamReader(
 					proc.getInputStream()));
-
-			try {
-				while ((str = proc_in.readLine()) != null) {
-					// output from the c routines.
-					// System.out.print(str+"\n");
-				}
-			} catch (IOException e) {
-				System.err.println(e);//System.exit(0);
-				return false;
+			String str;
+			while ((str = proc_in.readLine()) != null) {
+				output.append(str).append('\n');
 			}
-
-		} catch (IOException e1) {
-			System.err.println(e1);
-			return false;
+			int exitCode = proc.waitFor();
+			if (exitCode != 0 || !new File(plotFile).isFile()) {
+				return "Neighbor exited with code " + exitCode + "\n"
+						+ output.toString().trim();
+			}
+		} catch (IOException e) {
+			return String.valueOf(e);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			return "Interrupted";
 		}
-		return true;
+		return null;
 	}
 
 	public void createTreePlot(String paramset, String filename) {
@@ -366,8 +361,9 @@ public class TreePlotManager extends JApplet implements ActionListener,
 			}
 		});
 
-		getContentPane().add("South", p1);
-		getContentPane().add("North", ptop);
+		setLayout(new BorderLayout());
+		add("South", p1);
+		add("North", ptop);
 
 		eb = new EmptyBorder(20, 20, 5, 20);
 		BevelBorder bb = new BevelBorder(BevelBorder.LOWERED);
@@ -375,7 +371,7 @@ public class TreePlotManager extends JApplet implements ActionListener,
 		p2.setBackground(Color.gray);
 		p2.add(demo = new Demo());
 
-		getContentPane().add("Center", p2);
+		add("Center", p2);
 
 		// System.out.println(resultFileStr);
 
@@ -397,7 +393,7 @@ public class TreePlotManager extends JApplet implements ActionListener,
 		File file = new File(plotFile);
 
 		try {
-			url = file.toURL(); // file:/d:/almanac1.4/java.io/filename
+			url = file.toURI().toURL();
 		} catch (MalformedURLException e) {
 
 		}

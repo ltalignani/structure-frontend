@@ -1,6 +1,5 @@
 package Graph;
 
-import java.applet.Applet;
 import java.io.InputStream;
 import java.net.URL;
 
@@ -67,7 +66,6 @@ public class LoadData extends Thread {
 	 * * Places were we can send error/informational messages
 	 */
 	private Graph2D graph = null;
-	private Applet applet = null;
 	/*
 	 * * The URL where we are to get the data
 	 */
@@ -189,9 +187,7 @@ public class LoadData extends Thread {
 		}
 		this.file = file;
 		if (drawable != null) {
-			if (drawable instanceof Applet) {
-				applet = (Applet) drawable;
-			} else if (drawable instanceof Graph2D) {
+			if (drawable instanceof Graph2D) {
 				graph = (Graph2D) drawable;
 				graph.attachDataSet(ds);
 			}
@@ -216,9 +212,7 @@ public class LoadData extends Thread {
 		}
 		this.file = file;
 		if (drawable != null) {
-			if (drawable instanceof Applet) {
-				applet = (Applet) drawable;
-			} else if (drawable instanceof Graph2D) {
+			if (drawable instanceof Graph2D) {
 				graph = (Graph2D) drawable;
 				graph.attachDataSet(ds);
 			}
@@ -399,10 +393,6 @@ public class LoadData extends Thread {
 
 		if (s == null) {
 			return;
-		}
-
-		if (applet != null) {
-			applet.showStatus(s);
 		}
 
 		System.out.println(s);

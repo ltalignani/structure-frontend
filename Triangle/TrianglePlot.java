@@ -77,10 +77,10 @@ public class TrianglePlot extends JPanel {
 			for (int i = 0; i < pointData[0].length; i++) {
 				if (!useIdInfo) {
 					drawPoint(g2d, pointData[rightindex][i],
-							pointData[leftindex][i], colormap.get(new Integer(0)));
+							pointData[leftindex][i], colormap.get(Integer.valueOf(0)));
 				} else {
 					drawPoint(g2d, pointData[rightindex][i],
-							pointData[leftindex][i], colormap.get(new Integer(id[i])));
+							pointData[leftindex][i], colormap.get(Integer.valueOf(id[i])));
 				}
 
 			}

@@ -55,13 +55,13 @@ public class FileCounter {
 			}
 
 			// write to stat hashtable
-			Integer index = new Integer(word_count);
+			Integer index = Integer.valueOf(word_count);
 			if (stat.containsKey(index)) {
 				Integer obj = stat.get(index);
 				int objVal = obj.intValue();
-				stat.put(index, new Integer(++objVal));
+				stat.put(index, Integer.valueOf(++objVal));
 			} else {
-				stat.put(new Integer(word_count), new Integer(1));
+				stat.put(Integer.valueOf(word_count), Integer.valueOf(1));
 			}
 
 			row_count++;

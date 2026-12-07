@@ -88,7 +88,7 @@ public class PFileGenDlg extends JDialog implements ActionListener {
 		okButton = new JButton("Generate");
 		okButton.setActionCommand("ok");
 		okButton.addActionListener(this);
-		cancelButton = new JButton(" Dismiss ");
+		cancelButton = new JButton("Dismiss");
 		cancelButton.setActionCommand("cancel");
 		cancelButton.addActionListener(this);
 		JPanel buttonPane = new JPanel();
@@ -103,7 +103,6 @@ public class PFileGenDlg extends JDialog implements ActionListener {
 		packPane.add(dirPane);
 
 		packPane.setPreferredSize(new Dimension(400, 150));
-		buttonPane.setPreferredSize(new Dimension(400, 50));
 
 		JPanel topPane = new JPanel();
 		JLabel l6 = new JLabel(" ");

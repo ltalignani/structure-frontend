@@ -27,7 +27,7 @@ public class PAParser implements PAParserConstants {
 			case INTEGER_LITERAL:
 				x = jj_consume_token(INTEGER_LITERAL);
 				try {
-					context.engine.process(new Integer(x.image));
+					context.engine.process(Integer.valueOf(x.image));
 				} catch (NumberFormatException e) {
 					{
 						if (true) {
@@ -45,7 +45,7 @@ public class PAParser implements PAParserConstants {
 			case FLOATING_POINT_LITERAL:
 				x = jj_consume_token(FLOATING_POINT_LITERAL);
 				try {
-					context.engine.process(new Double(x.image));
+					context.engine.process(Double.valueOf(x.image));
 				} catch (NumberFormatException e) {
 					{
 						if (true) {

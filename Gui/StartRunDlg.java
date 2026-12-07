@@ -37,9 +37,9 @@ public class StartRunDlg extends JDialog implements ActionListener {
 		sp.add(title);
 		sp.add(inputArea);
 
-		okButton = new JButton("        OK        ");
+		okButton = new JButton("OK");
 		seedButton = new JButton("Set random seed ...");
-		cancelButton = new JButton("       Cancel      ");
+		cancelButton = new JButton("Cancel");
 		okButton.setActionCommand("ok");
 		okButton.addActionListener(this);
 		seedButton.setActionCommand("seed");
@@ -52,7 +52,6 @@ public class StartRunDlg extends JDialog implements ActionListener {
 		buttonPane.add(okButton);
 		buttonPane.add(seedButton);
 		buttonPane.add(cancelButton);
-		buttonPane.setPreferredSize(new Dimension(350, 50));
 		getContentPane().add("North", new JLabel("           "));
 		getContentPane().add("Center", sp);
 		getContentPane().add("South", buttonPane);

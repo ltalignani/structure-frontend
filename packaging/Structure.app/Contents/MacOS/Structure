@@ -1,0 +1,38 @@
+#!/bin/bash
+# Launcher for Structure Frontend.
+# The bundle's Resources folder is the installation directory: it holds the
+# Frontend JAR, images, Neighbor and, if built, the STRUCTURE engine.
+
+RESOURCES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+
+# Major Java version of a JDK home (8 for 1.8, 17, 21...), or 0.
+java_major() {
+  local v
+  v="$("$1/bin/java" -XshowSettings:properties -version 2>&1 \
+       | awk -F'= ' '/java.specification.version/ {print $2; exit}')"
+  v="${v#1.}"
+  echo "${v%%.*}" | grep -E '^[0-9]+$' || echo 0
+}
+
+# Candidates: JAVA_HOME, then every JDK registered with macOS, newest first.
+JDK=""
+for home in "$JAVA_HOME" $(/usr/libexec/java_home -V 2>&1 \
+                           | awk -F'" ' '/^ +[0-9]/ {print $NF}'); do
+  [ -n "$home" ] && [ -x "$home/bin/java" ] || continue
+  if [ "$(java_major "$home")" -ge 17 ]; then
+    JDK="$home"
+    break
+  fi
+done
+
+if [ -z "$JDK" ]; then
+  /usr/bin/osascript -e 'display alert "Structure needs Java 17 or later" message "No JDK 17 or later was found. Install one (for example Eclipse Temurin 21 for your Mac from https://adoptium.net), then open Structure again."' >/dev/null
+  exit 1
+fi
+
+export STRUCTURE_HOME="$RESOURCES"
+cd "$HOME"
+exec "$JDK/bin/java" \
+  -Xdock:name="Structure" \
+  -Xdock:icon="$RESOURCES/icon.icns" \
+  -jar "$RESOURCES/class/Structure.jar"

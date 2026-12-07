@@ -333,7 +333,7 @@ public class RstPlot {
 		double data = tdata[target][index];
 
 		if (v.size() == 0) {
-			v.addElement(new Integer(index));
+			v.addElement(Integer.valueOf(index));
 			return;
 		}
 
@@ -342,12 +342,12 @@ public class RstPlot {
 			int oindex = temp.intValue();
 			double compare = tdata[target][oindex];
 			if (data > compare) {
-				v.insertElementAt(new Integer(index), i);
+				v.insertElementAt(Integer.valueOf(index), i);
 				return;
 			}
 		}
 
-		v.addElement(new Integer(index));
+		v.addElement(Integer.valueOf(index));
 		return;
 
 	}
@@ -473,8 +473,8 @@ public class RstPlot {
 			} catch (Exception e) {
 			}
 
-			Integer key = new Integer(pop_group);
-			Integer val = new Integer(i);
+			Integer key = Integer.valueOf(pop_group);
+			Integer val = Integer.valueOf(i);
 			if (poptable.containsKey(key)) {
 				Vector<Integer> v = poptable.get(key);
 				v.add(val);

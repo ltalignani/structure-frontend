@@ -120,7 +120,7 @@ public class ScanString {
 		if (kwlength < s.length()) {
 			kwlength = s.length();
 		}
-		kwords.put(s.toLowerCase(), new Integer(i));
+		kwords.put(s.toLowerCase(), Integer.valueOf(i));
 
 		// System.out.println("addKeyWord: key="+s.toLowerCase()+" value="+i);
 

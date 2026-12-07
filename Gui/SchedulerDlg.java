@@ -95,10 +95,10 @@ public class SchedulerDlg extends JDialog implements ActionListener {
 
 		// Buttons
 
-		okButton = new JButton("Start ");
+		okButton = new JButton("Start");
 		okButton.setActionCommand("ok");
 		okButton.addActionListener(this);
-		cancelButton = new JButton("Cancel ");
+		cancelButton = new JButton("Cancel");
 		cancelButton.setActionCommand("cancel");
 		cancelButton.addActionListener(this);
 		JPanel buttonPane = new JPanel();
@@ -106,7 +106,6 @@ public class SchedulerDlg extends JDialog implements ActionListener {
 		buttonPane.add(cancelButton);
 
 		midPane.setPreferredSize(new Dimension(400, 90));
-		buttonPane.setPreferredSize(new Dimension(400, 50));
 
 		getContentPane().add("North", upPane);
 		getContentPane().add("Center", midPane);

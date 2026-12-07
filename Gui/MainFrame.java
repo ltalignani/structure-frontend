@@ -181,14 +181,14 @@ public class MainFrame extends JFrame implements ActionListener {
 		exit_menu = new JMenuItem("Exit");
 		print_menu = new JMenuItem("Print ...");
 
-		open_proj_button = new JButton(new ImageIcon("images/New_Job.gif"));
+		open_proj_button = new JButton(new ImageIcon(Util.InstallDir.path("images/New_Job.gif")));
 		open_proj_button.setPreferredSize(d);
 		open_proj_button.setToolTipText("Open Project");
-		save_proj_button = new JButton(new ImageIcon("images/Save_All.gif"));
+		save_proj_button = new JButton(new ImageIcon(Util.InstallDir.path("images/Save_All.gif")));
 		save_proj_button.setPreferredSize(d);
 		save_proj_button.setToolTipText("Save Project");
 		new_proj_button = new JButton(new ImageIcon(
-				"images/New_Program_Wizard.gif"));
+				Util.InstallDir.path("images/New_Program_Wizard.gif")));
 		new_proj_button.setToolTipText("New Project");
 		new_proj_button.setPreferredSize(d);
 
@@ -206,16 +206,16 @@ public class MainFrame extends JFrame implements ActionListener {
 		sim_new_menu = new JMenuItem("New ... ");
 		sim_del_menu = new JMenuItem("Remove Parameter Set ... ");
 
-		sim_new_button = new JButton(new ImageIcon("images/new2.gif"));
+		sim_new_button = new JButton(new ImageIcon(Util.InstallDir.path("images/new2.gif")));
 		sim_new_button.setPreferredSize(d);
 		sim_new_button.setToolTipText("New Parameter Set");
-		sim_del_button = new JButton(new ImageIcon("images/delete.gif"));
+		sim_del_button = new JButton(new ImageIcon(Util.InstallDir.path("images/delete.gif")));
 		sim_del_button.setPreferredSize(d);
 		sim_del_button.setToolTipText("Remove Parameter Set");
-		sim_run_button = new JButton(new ImageIcon("images/Run.gif"));
+		sim_run_button = new JButton(new ImageIcon(Util.InstallDir.path("images/Run.gif")));
 		sim_run_button.setPreferredSize(d);
 		sim_run_button.setToolTipText("Run");
-		sim_stop_button = new JButton(new ImageIcon("images/Stop.gif"));
+		sim_stop_button = new JButton(new ImageIcon(Util.InstallDir.path("images/Stop.gif")));
 		sim_stop_button.setPreferredSize(d);
 		sim_stop_button.setToolTipText("Stop");
 
@@ -237,7 +237,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		help_topic_menu = new JMenuItem("Help Document");
 		help_about_menu = new JMenuItem("About Structure");
 
-		help_topic_button = new JButton(new ImageIcon("images/Home.gif"));
+		help_topic_button = new JButton(new ImageIcon(Util.InstallDir.path("images/Home.gif")));
 		help_topic_button.setPreferredSize(d);
 		help_topic_button.setToolTipText("About Structure");
 	}
@@ -1056,13 +1056,13 @@ public class MainFrame extends JFrame implements ActionListener {
 				}
 
 				// write to stat hashtable
-				Integer index = new Integer(word_count);
+				Integer index = Integer.valueOf(word_count);
 				if (stat.containsKey(index)) {
 					Integer obj = stat.get(index);
 					int objVal = obj.intValue();
-					stat.put(index, new Integer(++objVal));
+					stat.put(index, Integer.valueOf(++objVal));
 				} else {
-					stat.put(new Integer(word_count), new Integer(1));
+					stat.put(Integer.valueOf(word_count), Integer.valueOf(1));
 				}
 
 				row_count++;
